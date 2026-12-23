@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Safwan Royale Hotel — AI System</title>
+<style>
+:root{--bg:#07140f;--panel:#0d2119;--panel2:#102a20;--gold:#c9a45c;--gold2:#e8cf96;--text:#f3efe4;--muted:#a9b8ae;--line:#234236;--ok:#57c98a;--warn:#e0b45c;--bad:#e07a6a}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,Segoe UI,Arial,sans-serif;background:radial-gradient(1000px 500px at 80% -10%,#1a4030,transparent),var(--bg);color:var(--text)}
+header{padding:28px 32px 10px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:end}
+h1{font-family:Georgia,serif;font-weight:500;font-size:34px;margin:0}h1 span{color:var(--gold2)}
+.sub{color:var(--muted);margin-top:6px;max-width:760px;line-height:1.5}
+.badge{border:1px solid var(--gold);color:var(--gold2);padding:8px 12px;border-radius:999px;font-size:13px}
+main{padding:18px 32px 40px;display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.card h2{margin:0 0 4px;font-size:18px}.card p{color:var(--muted);line-height:1.5;font-size:14px}
+.kpis{grid-column:span 12;display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kpi b{font-size:30px;color:var(--gold2);display:block}.kpi span{color:var(--muted);font-size:13px}
+.chat{grid-column:span 7}.side{grid-column:span 5}.wide{grid-column:span 6}
+#log{height:320px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:6px 2px}
+.msg{max-width:85%;padding:11px 14px;border-radius:14px;line-height:1.5;font-size:14px;white-space:pre-wrap}
+.me{align-self:flex-end;background:#1d4d38}.ai{align-self:flex-start;background:#0a1a13;border:1px solid var(--line)}
+.row{display:flex;gap:8px;margin-top:10px}input,textarea,select{flex:1;background:#08170f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}
+button{background:var(--gold);color:#171106;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer}
+button.ghost{background:transparent;color:var(--gold2);border:1px solid var(--gold)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.chip{font-size:12px;padding:7px 10px}
+.grid{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-top:12px}
+.room{aspect-ratio:1;border-radius:8px;display:grid;place-items:center;font-size:11px;background:#143527;border:1px solid var(--line)}
+.room.occ{background:#5a3b18}.room.clean{background:#274b5e}.room.booked{background:#4a2c4f}
+.legend{font-size:12px;color:var(--muted);margin-top:8px}
+.out{background:#08170f;border:1px solid var(--line);border-radius:12px;padding:14px;line-height:1.6;font-size:14px;white-space:pre-wrap;min-height:110px}
+.wa{background:#0b141a;border-radius:16px;padding:14px}.wa .bub{background:#005c4b;padding:10px 12px;border-radius:10px;margin:8px 0;max-width:90%;font-size:14px;line-height:1.5}
+.wa .bub.in{background:#1f2c34}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:500}
+.up{color:var(--ok)}.down{color:var(--warn)}
+
+.agent{grid-column:span 12}.feedwrap{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#feed,#queue{height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.ev{background:#08170f;border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.5}
+.ev small{color:var(--muted)}.ev.act{border-left-color:var(--ok)}.ev.alert{border-left-color:var(--warn)}.ev.think{border-left-color:#7ab8e0}
+.task{display:flex;justify-content:space-between;gap:8px;align-items:center;background:#08170f;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.pill{font-size:11px;padding:3px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.done{color:var(--ok);border-color:var(--ok)}.pill.pend{color:var(--warn);border-color:var(--warn)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--ok);margin-right:8px;animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(87,201,138,.5)}70%{box-shadow:0 0 0 10px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.journey{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.journey span{background:#143527;border:1px solid var(--line);padding:8px 11px;border-radius:999px;font-size:12px}
+@media(max-width:900px){.feedwrap{grid-template-columns:1fr}}
+@media(max-width:900px){.chat,.side,.wide{grid-column:span 12}.kpis{grid-template-columns:repeat(2,1fr)}main,header{padding-left:16px;padding-right:16px}}
+</style></head><body>
+<a href="index.html" style="position:fixed;top:14px;left:14px;z-index:999;background:#0b2e24;color:#e8c87a;padding:8px 14px;border-radius:999px;font-family:Inter,system-ui,sans-serif;font-size:13px;text-decoration:none;border:1px solid #c9a44c;">← Safwan Royale Hotel</a>
+<header><div><h1>Safwan Royale <span>AI System</span></h1>
+<div class="sub">This is the AI layer for the 50-room Safwan Royale Hotel system: ONE autonomous AI agent running the whole hotel: it watches every event, confirms bookings, messages guests, assigns cleaning, drafts review replies, suggests pricing and alerts the owner — plus concierge, reports and WhatsApp — working on the same room data model as the live front-desk system.</div></div>
+<div class="badge">Autonomous AI Agent • Live demo, no API key needed</div></header>
+<main>
+<section class="kpis" id="kpis"></section>
+
+<section class="card agent"><h2><span class="dot"></span>Royale AI Agent — Control Center</h2>
+<p>One agent inside the system, awake 24/7. It <b>perceives</b> every event (booking, checkout due, cleaning done, low occupancy, new review, guest message), <b>thinks</b>, then <b>acts</b> automatically: confirms bookings, sends check-in instructions, assigns cleaning, drafts review replies, suggests pricing, alerts the owner and follows up with guests.</p>
+<div class="row" style="flex-wrap:wrap">
+<select id="autonomy" onchange="setAutonomy()"><option value="auto">Autonomy: Full Auto — agent acts itself</option><option value="approve">Autonomy: Owner-Approve — agent asks first</option><option value="watch">Autonomy: Watch Only — agent only reports</option></select>
+<button onclick="simulateEvent()">⚡ Simulate event</button>
+<button class="ghost" id="autoBtn" onclick="toggleAuto()">▶ Auto simulation</button>
+<button class="ghost" onclick="agentCycle()">🧠 Run agent cycle</button></div>
+<p id="agentStatus" style="margin-top:12px">Agent status: <b style="color:var(--ok)">Active</b> • Watching 50 rooms, bookings, reviews, guest messages • Last thought: “All systems normal.”</p>
+<div class="feedwrap"><div><h3>📡 Live Activity Feed</h3><div id="feed"></div></div>
+<div><h3>✅ Agent Task Queue</h3><div id="queue"></div></div></div>
+<h3 style="margin-top:16px">Guest facilitation journeys (agent handles end-to-end)</h3>
+<div class="journey"><span>Enquiry → Booking → Confirmation</span><span>Check-in instructions → Welcome message</span><span>Mid-stay help → Towels / food / late checkout</span><span>Checkout → Cleaning assigned → Room ready</span><span>Review arrived → Reply drafted</span><span>Past guest → Follow-up offer</span></div>
+</section>
+
+<section class="card chat"><h2>🤖 AI Guest Concierge</h2><p>Ask about availability, prices, booking, check-in/out, breakfast, parking or late checkout. The intent engine reads the live room model below and answers with real numbers.</p>
+<div id="log"></div>
+<div class="row"><input id="q" placeholder="e.g. Do you have a deluxe room for 2 nights?" onkeydown="if(event.key==='Enter')ask()"><button onclick="ask()">Ask</button></div>
+<div class="chips">
+<button class="chip ghost" onclick="preset(this)">Any rooms available tonight?</button>
+<button class="chip ghost" onclick="preset(this)">Deluxe room price for 2 nights</button>
+<button class="chip ghost" onclick="preset(this)">Book room 304 for Ahmed, 2 nights</button>
+<button class="chip ghost" onclick="preset(this)">What time is check-in and breakfast?</button>
+<button class="chip ghost" onclick="preset(this)">I need late checkout</button>
+</div></section>
+
+<section class="card side"><h2>🏨 Live Room Model — 50 Rooms</h2><p>Same lifecycle as your system: Available → Reserved → Checked In → Cleaning → Available. Booking through the concierge updates this grid instantly.</p>
+<div class="grid" id="grid"></div><div class="legend">🟩 Available &nbsp; 🟧 Occupied &nbsp; 🟪 Reserved &nbsp; 🟦 Cleaning</div>
+<div class="row"><button class="ghost" onclick="simulate()">Simulate a day of bookings</button></div></section>
+
+<section class="card wide"><h2>⭐ AI Review Reply Drafter</h2><p>Paste a guest review, pick a tone, get a professional reply that answers the guest directly.</p>
+<textarea id="review" rows="3">Room was clean and staff was polite, but breakfast started late and Wi-Fi was slow in the evening.</textarea>
+<div class="row"><select id="tone"><option>Professional</option><option>Warm</option><option>Apologetic</option></select><button onclick="draftReview()">Draft reply</button></div>
+<div class="out" id="reviewOut" style="margin-top:12px">Your draft will appear here.</div></section>
+
+<section class="card wide"><h2>📊 AI Owner Report</h2><p>One click turns today's numbers into a plain-language owner summary with actions.</p>
+<div class="row"><button onclick="ownerReport()">Generate today's report</button></div>
+<div class="out" id="reportOut" style="margin-top:12px">Your report will appear here.</div></section>
+
+<section class="card wide"><h2>💰 Smart Occupancy &amp; Pricing</h2><p>Suggestions from occupancy, day of week and room type. Owner approves before any price changes — AI suggests, human decides.</p>
+<div id="pricing"></div></section>
+
+<section class="card wide"><h2>💬 WhatsApp Guest Assistant</h2><p>Preview of the same concierge on WhatsApp: booking confirmation, check-in instructions, mid-stay help, escalation to staff when needed.</p>
+<div class="wa" id="wa"></div>
+<div class="row"><button class="ghost" onclick="waDemo()">Play guest journey</button></div></section>
+</main>
+<script>
+// ---- Room data model (mirrors Firestore shape: rooms/{id} {type,status,price,guest,nights}) ----
+const TYPES=[["Standard",8000],["Deluxe",12000],["Executive",18000],["Suite",30000]];
+let rooms=[];
+for(let i=0;i<50;i++){const floor=1+Math.floor(i/10),no=floor*100+(i%10)+1;
+ const t=i%10<5?0:i%10<8?1:i%10<9?2:3;
+ const r=Math.random();const status=r<.45?"available":r<.75?"occupied":r<.88?"reserved":"cleaning";
+ rooms.push({id:no,type:TYPES[t][0],price:TYPES[t][1],status,guest:status==="occupied"?"Guest":"",nights:status==="occupied"?1+Math.floor(Math.random()*3):0});}
+let bookingsToday=rooms.filter(r=>r.status!=="available").length;
+const fmt=n=>"Rs "+n.toLocaleString("en-PK");
+function stats(){const a=rooms.filter(r=>r.status==="available").length,o=rooms.filter(r=>r.status==="occupied").length,
+ res=rooms.filter(r=>r.status==="reserved").length,c=rooms.filter(r=>r.status==="cleaning").length;
+ const rev=rooms.filter(r=>r.status==="occupied").reduce((s,r)=>s+r.price,0);
+ return{a,o,res,c,rev,occ:Math.round(o/50*100)};}
+function render(){const s=stats();
+ document.getElementById("kpis").innerHTML=
+ [["Occupancy",s.occ+"%"],["Available rooms",s.a+" / 50"],["Room revenue today",fmt(s.rev)],["Bookings in system",bookingsToday]]
+ .map(([k,v])=>`<div class="card kpi"><b>${v}</b><span>${k}</span></div>`).join("");
+ document.getElementById("grid").innerHTML=rooms.map(r=>
+  `<div class="room ${r.status==="occupied"?"occ":r.status==="cleaning"?"clean":r.status==="reserved"?"booked":""}" title="Room ${r.id} • ${r.type} • ${fmt(r.price)} • ${r.status}">${r.id}</div>`).join("");
+ pricing();}
+function pricing(){const s=stats();const wknd=[5,6].includes(new Date().getDay());
+ const rows=TYPES.map(([t,p])=>{const tot=rooms.filter(r=>r.type===t).length,free=rooms.filter(r=>r.type===t&&r.status==="available").length;
+  let adj=0,why="Demand steady — hold price.";
+  if(free/tot<=.25){adj=15;why="Almost sold out — raise while demand is high."}
+  else if(free/tot>=.7){adj=-10;why="Many rooms free — small discount to fill tonight."}
+  if(wknd&&adj>=0){adj+=5;why+=" Weekend demand."}
+  const np=Math.round(p*(1+adj/100)/100)*100;
+  return `<tr><td>${t}</td><td>${free}/${tot} free</td><td>${fmt(p)}</td><td class="${adj>=0?"up":"down"}">${adj>=0?"+":""}${adj}% → ${fmt(np)}</td><td>${why}</td></tr>`}).join("");
+ document.getElementById("pricing").innerHTML=`<table><tr><th>Type</th><th>Free</th><th>Now</th><th>AI suggestion</th><th>Why</th></tr>${rows}</table>
+ <p>Projected effect if approved: occupancy ${s.occ}% → ~${Math.min(96,s.occ+8)}%, revenue +${fmt(Math.round(s.rev*.09))} today (estimate).</p>`;}
+// ---- Concierge intent engine ----
+const log=document.getElementById("log");
+function say(t,me){const d=document.createElement("div");d.className="msg "+(me?"me":"ai");d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight;}
+function preset(b){document.getElementById("q").value=b.textContent;ask();}
+function ask(){const q=document.getElementById("q").value.trim();if(!q)return;say(q,1);document.getElementById("q").value="";
+ setTimeout(()=>say(brain(q.toLowerCase())),350);}
+function brain(q){const s=stats();
+ const type=TYPES.map(t=>t[0].toLowerCase()).find(t=>q.includes(t));
+ const nights=(q.match(/(\d+)\s*night/)||[])[1]*1||1;
+ if(/book|reserve/.test(q)){const no=(q.match(/room\s*(\d{3})/)||[])[1]*1;
+  let room=no?rooms.find(r=>r.id===no):rooms.find(r=>r.status==="available"&&(!type||r.type.toLowerCase()===type));
+  if(!room)return "Sorry, that room is not available right now. I can offer another available room — shall I check?";
+  if(room.status!=="available")return `Room ${room.id} is currently ${room.status}. The nearest available ${room.type} is Room ${rooms.find(r=>r.status==="available"&&r.type===room.type)?.id||"—"}. Shall I book that instead?`;
+  room.status="reserved";room.nights=nights;bookingsToday++;render();agentEvent("booking",`New booking — Room ${room.id} (${room.type}), ${nights} night(s)`);
+  return `✅ Booked. Room ${room.id} (${room.type}) reserved for ${nights} night${nights>1?"s":""} — total ${fmt(room.price*nights)}.\nCheck-in from 2:00 PM. A confirmation with check-in instructions is sent on WhatsApp. Anything else?`;}
+ if(/avail|free|room.*tonight|any room/.test(q)){const list=rooms.filter(r=>r.status==="available"&&(!type||r.type.toLowerCase()===type));
+  if(!list.length)return "We are fully booked for that type tonight. I can waitlist you and message you the moment a room frees up.";
+  return `Yes — ${list.length} ${type?type+" ":""}room${list.length>1?"s":""} available tonight (${s.a} of 50 overall).\n`+
+   list.slice(0,4).map(r=>`• Room ${r.id} — ${r.type}, ${fmt(r.price)}/night`).join("\n")+"\nShall I reserve one for you?";}
+ if(/price|cost|rate|charge/.test(q)){const t=type?TYPES.find(x=>x[0].toLowerCase()===type):null;
+  if(t)return `${t[0]} rooms are ${fmt(t[1])}/night. For ${nights} night${nights>1?"s":""} that is ${fmt(t[1]*nights)}, breakfast included. Shall I check availability?`;
+  return "Tonight's rates (breakfast included):\n"+TYPES.map(([n,p])=>`• ${n}: ${fmt(p)}/night`).join("\n");}
+ if(/check.?in|check.?out/.test(q))return "Check-in is from 2:00 PM and check-out is by 12:00 PM. Early check-in depends on the previous guest — message us on WhatsApp and I will confirm the same morning.";
+ if(/breakfast|food|restaurant/.test(q))return "Breakfast is served 7:00–10:30 AM in the dining hall and is included in your rate. Room service runs until 11:00 PM.";
+ if(/late checkout|late check/.test(q))return "Late checkout until 2:00 PM is free when the next guest is not arriving early; until 6:00 PM it is half a night's rate. Tell me your room number and I will confirm with the front desk.";
+ if(/parking|wifi|wi-fi|pool|gym/.test(q))return "Yes — free parking, high-speed Wi-Fi in every room, and the gym is open 6:00 AM–10:00 PM. Anything else?";
+ if(/cancel|refund/.test(q))return "Free cancellation until 6:00 PM on the day before arrival. After that, the first night is charged. I can cancel or move your booking here — just share your room number.";
+ if(/human|staff|manager|complain/.test(q))return "Of course — I am connecting you to our front-desk team now. They usually reply within a few minutes. Meanwhile, is there anything urgent I can note for them?";
+ if(/hello|hi|salam|assalam/.test(q))return `Wa alaikum assalam, welcome to Safwan Royale Hotel. We have ${s.a} rooms available tonight. Would you like rates, availability, or shall I book a room for you?`;
+ return "I can help with availability, prices, booking, check-in/out, breakfast, parking, late checkout and cancellation. Could you tell me a little more about what you need?";}
+say("Assalam o alaikum, I am the Royale AI concierge. Ask me about rooms, prices or booking — I answer from the live room system.");
+// ---- Review drafter ----
+function draftReview(){const r=document.getElementById("review").value.toLowerCase(),tone=document.getElementById("tone").value;
+ const good=[],bad=[];
+ if(/clean/.test(r))good.push("the clean room");if(/polite|staff|friendly/.test(r))good.push("our team's service");
+ if(/breakfast.*late|late.*breakfast/.test(r))bad.push("breakfast starting late");
+ if(/wi-?fi.*slow|slow.*wi-?fi|internet/.test(r))bad.push("the slow evening Wi-Fi");
+ if(/noise|noisy/.test(r))bad.push("the noise");if(/dirty/.test(r))bad.push("the cleanliness issue");
+ if(/rude/.test(r))bad.push("how you were treated");
+ const open=tone==="Warm"?"Thank you so much for staying with us and for the kind words":"Thank you for your review and for choosing Safwan Royale Hotel";
+ let txt=open+(good.length?` — we are glad you appreciated ${good.join(" and ")}.` : ".");
+ if(bad.length)txt+=` We are sorry about ${bad.join(" and ")}; we have shared this with the concerned team and are fixing it so your next stay is better.`;
+ txt+=" We hope to welcome you again soon. — Team Safwan Royale";
+ document.getElementById("reviewOut").textContent=txt;}
+// ---- Owner report ----
+function ownerReport(){const s=stats();const best=TYPES.map(([t])=>[t,rooms.filter(r=>r.type===t&&r.status==="occupied").length]).sort((a,b)=>b[1]-a[1])[0];
+ document.getElementById("reportOut").textContent=
+`📊 Owner summary — ${new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}
+Occupancy is ${s.occ}% (${s.o} of 50 rooms), with ${s.res} reserved and ${s.c} in cleaning. Room revenue today: ${fmt(s.rev)}.
+Strongest category: ${best[0]} (${best[1]} rooms occupied). ${s.a} rooms are still sellable tonight.
+AI actions: ${s.occ<60?"occupancy is soft — approve the suggested discount on slow categories and push a WhatsApp offer to past guests.":"demand is healthy — approve the suggested rate increase on near-sold-out categories."}
+Watch: ${s.c>4?"cleaning queue is building up — add one housekeeping shift before check-in peak.":"housekeeping is on track for the 2 PM check-in peak."}`;}
+// ---- WhatsApp preview ----
+function waDemo(){const free=rooms.find(r=>r.status==="available");
+ const msgs=[["in","Assalam o alaikum, do you have a deluxe room tonight?"],
+ ["",`Wa alaikum assalam! Yes, Room ${free?free.id:304} (Deluxe) is available at ${fmt(12000)}/night, breakfast included. Shall I reserve it?`],
+ ["in","Yes please, for Ahmed, 2 nights"],
+ ["",`✅ Reserved for Ahmed — 2 nights, total ${fmt(24000)}. Check-in from 2 PM. Reply here anytime for towels, food or late checkout.`],
+ ["in","Can I get late checkout tomorrow?"],
+ ["","Late checkout till 2 PM is confirmed free for your room. Enjoy your stay! 🌙"]];
+ const wa=document.getElementById("wa");wa.innerHTML="";let i=0;
+ (function next(){if(i>=msgs.length)return;const d=document.createElement("div");
+  d.className="bub "+msgs[i][0];d.textContent=msgs[i][1];wa.appendChild(d);i++;setTimeout(next,700);})();}
+function simulate(){let n=0;rooms.forEach(r=>{if(r.status==="available"&&Math.random()<.35){r.status=Math.random()<.6?"occupied":"reserved";bookingsToday++;n++}
+ if(r.status==="cleaning"&&Math.random()<.7)r.status="available";});render();
+ say(`Simulation: ${n} new bookings arrived. Occupancy is now ${stats().occ}%.`);agentEvent("booking",`${n} new bookings arrived in simulation`);agentCycle();}
+
+// ---- Autonomous Agent: perceive -> think -> act ----
+let autonomy="auto",autoTimer=null,taskId=0;const tasks=[];
+const feedEl=document.getElementById("feed"),queueEl=document.getElementById("queue");
+const now=()=>new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+function feed(cls,title,detail){const d=document.createElement("div");d.className="ev "+cls;
+ d.innerHTML=`<b>${title}</b><br>${detail}<br><small>${now()} • Royale AI Agent</small>`;
+ feedEl.prepend(d);while(feedEl.children.length>40)feedEl.lastChild.remove();}
+function think(t){document.getElementById("agentStatus").innerHTML=
+ `Agent status: <b style="color:var(--ok)">Active</b> • Mode: ${autonomy==="auto"?"Full Auto":autonomy==="approve"?"Owner-Approve":"Watch Only"} • Watching 50 rooms, bookings, reviews, guest messages • Last thought: “${t}”`;
+ feed("think","🧠 Agent thinking",t);}
+function addTask(title,action){const t={id:++taskId,title,action,status:"pending"};tasks.unshift(t);renderQueue();
+ if(autonomy==="auto")setTimeout(()=>execTask(t.id),600);
+ else if(autonomy==="approve")feed("alert","⏳ Approval needed",title+" — approve it in the task queue.");
+ else{t.status="reported";renderQueue();feed("","👁 Watch only","Reported, not acted: "+title);}return t;}
+function execTask(id){const t=tasks.find(x=>x.id===id);if(!t||t.status==="done")return;
+ t.action();t.status="done";renderQueue();feed("act","✅ Agent acted",t.title);render();}
+function renderQueue(){queueEl.innerHTML=tasks.slice(0,20).map(t=>
+ `<div class="task"><span>${t.title}</span><span>${t.status==="pending"&&autonomy==="approve"?`<button class="chip" onclick="execTask(${t.id})">Approve</button> `:""}<span class="pill ${t.status==="done"?"done":"pend"}">${t.status}</span></span></div>`).join("")
+ ||'<div class="task">No tasks yet — simulate an event.</div>';}
+function setAutonomy(){autonomy=document.getElementById("autonomy").value;
+ think("Autonomy mode changed to "+autonomy+". "+(autonomy==="auto"?"I will act on events myself.":autonomy==="approve"?"I will prepare every action and wait for owner approval.":"I will only watch and report."));
+ if(autonomy==="auto")tasks.filter(t=>t.status==="pending").forEach(t=>execTask(t.id));renderQueue();}
+function agentEvent(kind,detail){feed("", "📡 Event perceived",detail);
+ if(kind==="booking"){think("New booking needs confirmation and guest instructions.");
+  addTask("Auto-confirm booking + send WhatsApp check-in instructions",()=>{});
+  addTask("Schedule pre-arrival reminder (2 PM check-in)",()=>{});}
+ if(kind==="checkout"){const r=rooms.find(x=>x.status==="occupied");
+  think("Checkout due — room must turn around before 2 PM check-in peak.");
+  addTask(`Check out Room ${r?r.id:"—"} + assign cleaning team`,()=>{if(r){r.status="cleaning";r.guest="";}});
+  addTask("Send guest thank-you + review request on WhatsApp",()=>{});}
+ if(kind==="cleaning"){const r=rooms.find(x=>x.status==="cleaning");
+  think("Cleaning finished — room can go back on sale immediately.");
+  addTask(`Mark Room ${r?r.id:"—"} available + update live grid`,()=>{if(r)r.status="available";});}
+ if(kind==="review"){think("New review arrived — reply fast, answer the guest directly.");
+  addTask("Draft review reply for owner to post",()=>{draftReview();});}
+ if(kind==="guest"){think("Guest needs help — facilitate without disturbing staff unless urgent.");
+  addTask("Answer guest on WhatsApp + log request for front desk",()=>{});}
+ if(kind==="occupancy"){const s=stats();think(`Occupancy is ${s.occ}% — ${s.a} rooms still sellable tonight.`);
+  addTask("Apply pricing suggestion + WhatsApp offer to past guests",()=>{});
+  addTask("Alert owner with occupancy + revenue summary",()=>{ownerReport();});}}
+function agentCycle(){const s=stats();think(`Scanning hotel: ${s.o} occupied, ${s.res} reserved, ${s.c} cleaning, ${s.a} available. Revenue today ${fmt(s.rev)}.`);
+ if(s.c>3)agentEvent("cleaning","Cleaning queue has "+s.c+" rooms");
+ if(s.occ<60)agentEvent("occupancy","Low occupancy detected ("+s.occ+"%)");
+ if(s.res>0)addTask("Follow up "+s.res+" reserved guest(s) with arrival confirmation",()=>{});
+ if(s.c<=3&&s.occ>=60)feed("act","✅ Agent cycle complete","No action needed — hotel running normally.");}
+const EVENTS=[["booking","Walk-in enquiry converted: Deluxe room booked for tonight"],
+["checkout","Checkout due: guest in an occupied room is leaving at 12 PM"],
+["cleaning","Housekeeping reports a room cleaned and inspected"],
+["review","New 4-star review arrived: clean room, slow Wi-Fi"],
+["guest","Guest message on WhatsApp: “Extra towels please, and late checkout?”"],
+["occupancy","Occupancy check triggered by scheduler"]];
+let evIdx=0;
+function simulateEvent(){const e=EVENTS[evIdx++%EVENTS.length];agentEvent(e[0],e[1]);}
+function toggleAuto(){const b=document.getElementById("autoBtn");
+ if(autoTimer){clearInterval(autoTimer);autoTimer=null;b.textContent="▶ Auto simulation";think("Auto simulation paused. Still watching real events.");}
+ else{simulateEvent();autoTimer=setInterval(simulateEvent,3500);b.textContent="⏸ Stop auto simulation";think("Auto simulation on — events will keep arriving, I will handle each one.");}}
+feed("act","🤖 Agent online","Royale AI Agent started. Watching bookings, rooms, cleaning, reviews and guest messages — every update, 24/7.");
+setTimeout(agentCycle,800);
+
+render();renderQueue();
+</script></body></html>

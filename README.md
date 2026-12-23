@@ -100,3 +100,26 @@ This is a working front-end demo/portfolio system, not a production hotel platfo
 ## Author
 
 **Muhammad Safwan Shafique** — [github.com/Safwan-shafiq](https://github.com/Safwan-shafiq)
+
+
+## Royale AI Agent (demo layer, added 2026-12-23)
+
+`ai-agent.html` (linked as **AI Agent** in the main navigation) adds an
+autonomous-agent layer on top of the front-desk system:
+
+- **Agent Control Center** — live activity feed, task queue, autonomy
+  levels (Full Auto / Owner-Approve / Watch Only), simulate events.
+- **Perceive → Think → Act loop** — auto-confirm bookings, WhatsApp
+  check-in instructions, assign cleaning, draft review replies, pricing
+  suggestions, owner alerts, guest follow-ups.
+- **AI Guest Concierge** — chat that answers availability/price/booking
+  questions and books into the room model.
+- **AI review reply drafter, AI owner report, smart pricing panel,
+  WhatsApp guest assistant preview.**
+
+Honest status: this is a working in-browser demo layer (rule-based
+intent/agent logic, demo room model, no API key). Production "fully AI"
+is the next step: a FastAPI + LangGraph + Groq agent backend (key
+server-side) reading/writing the same Firestore data, WhatsApp Business
+Cloud API for guest messaging, scheduler for reminders/reports, and
+human approval gates for pricing/refunds/review posting.
