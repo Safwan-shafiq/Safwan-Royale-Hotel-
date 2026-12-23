@@ -170,7 +170,7 @@
 <div id="royale-agent" aria-live="polite">
   <div id="ra-greet" role="dialog" aria-label="Royale AI Agent greeting">
     <button class="ra-x" id="raGreetX" aria-label="Dismiss">×</button>
-    <b>Assalam-o-Alaikum ✨</b>
+    <b>Hello ✨</b>
     <p>I am <strong>Royale AI Agent</strong> — I manage bookings, availability and guest care automatically. How may I facilitate you?</p>
     <button id="raGreetBtn">Chat with me</button>
   </div>
@@ -210,12 +210,12 @@ function reply(q){q=q.toLowerCase();
  if(/check.?in|check.?out/.test(q))return 'Check-in starts at 2:00 PM and check-out is by 12:00 PM. Early check-in or late check-out? I can arrange it automatically if your room is ready.';
  if(/breakfast|food|dinner|restaurant/.test(q))return 'Breakfast is served 7:00–10:30 AM and included with your stay. Our restaurant also serves lunch and dinner — want me to reserve a table?';
  if(/human|person|staff|manager|call/.test(q))return 'Of course — I have alerted our front-desk team, they will join shortly. You can also reach us on WhatsApp from the footer. Meanwhile, I am here for anything else.';
- if(/salam|hello|hi|hey/.test(q))return 'Wa-alaikum assalam! Welcome to Safwan Royale. I can check availability, share prices, or book your room in seconds. What would you like?';
+ if(/salam|hello|hi|hey/.test(q))return 'Hello! Welcome to Safwan Royale. I can check availability, share prices, or book your room in seconds. What would you like?';
  if(/thank|shukria/.test(q))return 'You are most welcome. It is my pleasure to facilitate you — anything else before your stay?';
  return 'I can help with availability, prices, booking, check-in, breakfast and guest requests — and I keep every update automatically. Try one of the options below, or ask me anything.'}
 function send(text){text=(text||'').trim();if(!text)return;add(text,'user');bot(reply(text))}
 function open(){panel.classList.add('open');greet.classList.remove('show');
- if(!opened){opened=true;renderChips();bot('Assalam-o-Alaikum, I am Royale AI Agent ✨\nI manage bookings, availability and guest care automatically, with every update live. How may I facilitate you today?')}
+ if(!opened){opened=true;renderChips();bot('Hello ✨ I am Royale AI Agent — I manage bookings, availability and guest care automatically. How may I facilitate you?')}
  setTimeout(function(){$('raInput').focus()},80)}
 $('ra-orb').onclick=function(){panel.classList.contains('open')?panel.classList.remove('open'):open()};
 $('raClose').onclick=function(){panel.classList.remove('open')};
