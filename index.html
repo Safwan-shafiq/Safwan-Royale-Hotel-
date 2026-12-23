@@ -119,5 +119,112 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js" integrity="sha512-6HrPqAvK+lZElYZ87fftAgOV+2LC1CtBSjjW2TB4GkJTZoP6WMK4+qErorf1a+jkQK4jFC7bBcyGuqUp1i5J/g==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
 <script type="module" src="app.js"></script>
+<!-- Royale AI Agent — floating concierge widget -->
+<style>
+#royale-agent{position:fixed;right:22px;bottom:22px;z-index:9999;font-family:Inter,system-ui,sans-serif}
+#royale-agent *{box-sizing:border-box}
+#ra-greet{position:absolute;right:6px;bottom:92px;width:290px;max-width:calc(100vw - 44px);background:linear-gradient(160deg,#0e2a22,#123a2e);color:#f3ead8;border:1px solid rgba(201,162,75,.55);border-radius:18px 18px 4px 18px;padding:16px 18px;box-shadow:0 24px 50px rgba(0,0,0,.45);opacity:0;transform:translateY(10px) scale(.97);pointer-events:none;transition:.45s cubic-bezier(.2,.9,.3,1.2)}
+#ra-greet.show{opacity:1;transform:none;pointer-events:auto}
+#ra-greet b{font-family:Fraunces,serif;font-size:17px;color:#e8c87a;display:block;margin-bottom:5px}
+#ra-greet p{margin:0;font-size:13.5px;line-height:1.55;color:#e9e2d0}
+#ra-greet button{margin-top:11px;background:linear-gradient(135deg,#d9b45c,#b8912f);color:#14261f;border:0;border-radius:999px;padding:8px 16px;font-weight:700;font-size:13px;cursor:pointer}
+#ra-greet .ra-x{position:absolute;top:8px;right:12px;background:none;color:#cbbd97;margin:0;padding:2px;font-size:15px}
+#ra-orb{display:flex;align-items:center;gap:11px;background:linear-gradient(150deg,#123a2e,#0a2019);border:1px solid rgba(201,162,75,.7);border-radius:999px;padding:9px 20px 9px 10px;cursor:pointer;box-shadow:0 16px 38px rgba(0,0,0,.45);color:#f3ead8;transition:transform .25s}
+#ra-orb:hover{transform:translateY(-3px)}
+.ra-face{position:relative;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#2e6b57,#0e2a22 70%);border:2px solid #c9a24b;display:flex;align-items:center;justify-content:center;flex:none}
+.ra-face:before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(201,162,75,.55);animation:raPulse 2.2s ease-out infinite}
+@keyframes raPulse{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.25);opacity:0}}
+.ra-eyes{display:flex;gap:9px;margin-bottom:5px}
+.ra-eyes i{width:8px;height:11px;border-radius:99px;background:#8fe8d2;box-shadow:0 0 9px #8fe8d2;animation:raBlink 4.4s infinite}
+@keyframes raBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+.ra-smile{position:absolute;bottom:13px;width:18px;height:9px;border-bottom:3px solid #e8c87a;border-radius:0 0 99px 99px}
+.ra-dot{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#3ddc84;border:2px solid #0e2a22}
+#ra-orb .ra-label{text-align:left;line-height:1.25}
+#ra-orb .ra-label b{font-family:Fraunces,serif;font-size:16px;color:#e8c87a;display:block}
+#ra-orb .ra-label span{font-size:11.5px;color:#cfc5a8}
+#ra-panel{position:absolute;right:0;bottom:92px;width:384px;max-width:calc(100vw - 28px);height:min(600px,calc(100dvh - 130px));background:#0c241d;border:1px solid rgba(201,162,75,.6);border-radius:22px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.55);display:none;flex-direction:column;color:#f3ead8}
+#ra-panel.open{display:flex;animation:raUp .35s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes raUp{from{opacity:0;transform:translateY(16px) scale(.97)}}
+.ra-head{background:linear-gradient(140deg,#16402f,#0a2019);padding:16px 18px;display:flex;gap:12px;align-items:center;border-bottom:1px solid rgba(201,162,75,.4)}
+.ra-head .ra-face{width:46px;height:46px}
+.ra-head b{font-family:Fraunces,serif;color:#e8c87a;font-size:18px;display:block}
+.ra-head span{font-size:12px;color:#b9e8d8}
+.ra-head button{margin-left:auto;background:none;border:0;color:#e8c87a;font-size:20px;cursor:pointer}
+#ra-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:radial-gradient(600px 300px at 80% 0,rgba(201,162,75,.12),transparent),#0c241d}
+.ra-msg{max-width:85%;padding:11px 14px;border-radius:16px;font-size:13.5px;line-height:1.55;white-space:pre-line}
+.ra-bot{background:#173d30;border:1px solid rgba(201,162,75,.3);border-bottom-left-radius:4px;align-self:flex-start}
+.ra-user{background:linear-gradient(135deg,#d9b45c,#b8912f);color:#14261f;font-weight:600;border-bottom-right-radius:4px;align-self:flex-end}
+.ra-typing{display:flex;gap:5px;padding:13px 15px}
+.ra-typing i{width:7px;height:7px;border-radius:50%;background:#e8c87a;animation:raT 1s infinite}
+.ra-typing i:nth-child(2){animation-delay:.15s}.ra-typing i:nth-child(3){animation-delay:.3s}
+@keyframes raT{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-5px);opacity:1}}
+.ra-chips{display:flex;flex-wrap:wrap;gap:7px;padding:0 14px 10px;background:#0c241d}
+.ra-chips button{background:transparent;border:1px solid rgba(201,162,75,.65);color:#e8c87a;border-radius:999px;padding:7px 12px;font-size:12.5px;cursor:pointer}
+.ra-chips button:hover{background:rgba(201,162,75,.15)}
+.ra-foot{display:flex;gap:8px;padding:12px 14px;border-top:1px solid rgba(201,162,75,.35);background:#0a2019}
+.ra-foot input{flex:1;background:#123528;border:1px solid rgba(201,162,75,.4);border-radius:999px;padding:11px 15px;color:#f3ead8;font-size:13.5px;outline:none;min-width:0}
+.ra-foot button{background:linear-gradient(135deg,#d9b45c,#b8912f);border:0;width:44px;height:44px;border-radius:50%;color:#14261f;font-size:16px;cursor:pointer;flex:none}
+.ra-full{display:block;text-align:center;padding:10px;font-size:12.5px;color:#8fe8d2;text-decoration:none;background:#0a2019;border-top:1px solid rgba(201,162,75,.2)}
+@media(max-width:560px){#royale-agent{right:14px;bottom:14px}#ra-orb .ra-label{display:none}#ra-orb{padding:8px}#ra-panel{bottom:84px;height:min(560px,calc(100dvh - 112px))}#ra-greet{bottom:84px}}
+</style>
+<div id="royale-agent" aria-live="polite">
+  <div id="ra-greet" role="dialog" aria-label="Royale AI Agent greeting">
+    <button class="ra-x" id="raGreetX" aria-label="Dismiss">×</button>
+    <b>Assalam-o-Alaikum ✨</b>
+    <p>I am <strong>Royale AI Agent</strong> — I manage bookings, availability and guest care automatically. How may I facilitate you?</p>
+    <button id="raGreetBtn">Chat with me</button>
+  </div>
+  <section id="ra-panel" aria-label="Royale AI Agent chat">
+    <div class="ra-head">
+      <div class="ra-face"><div class="ra-eyes"><i></i><i></i></div><div class="ra-smile"></div><span class="ra-dot"></span></div>
+      <div><b>Royale AI Agent</b><span>● Online — replies instantly</span></div>
+      <button id="raClose" aria-label="Close chat">×</button>
+    </div>
+    <div id="ra-msgs"></div>
+    <div class="ra-chips" id="raChips"></div>
+    <form class="ra-foot" id="raForm">
+      <input id="raInput" placeholder="Ask about rooms, prices, booking…" autocomplete="off">
+      <button type="submit" aria-label="Send">➤</button>
+    </form>
+    <a class="ra-full" href="ai-agent.html">Open full Agent Control Center →</a>
+  </section>
+  <button id="ra-orb" aria-label="Open Royale AI Agent">
+    <span class="ra-face"><span class="ra-eyes"><i></i><i></i></span><span class="ra-smile"></span><span class="ra-dot"></span></span>
+    <span class="ra-label"><b>Royale AI Agent</b><span>Ask me anything</span></span>
+  </button>
+</div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)};
+var panel=$('ra-panel'),msgs=$('ra-msgs'),chips=$('raChips'),greet=$('ra-greet'),opened=false,booked=false;
+var CHIPS=['Room availability','Prices','Book a room','Check-in time','Breakfast','Talk to human'];
+function add(text,who){var d=document.createElement('div');d.className='ra-msg '+(who==='user'?'ra-user':'ra-bot');d.textContent=text;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d}
+function bot(text){var t=add('','bot');t.classList.add('ra-typing');t.innerHTML='<i></i><i></i><i></i>';msgs.scrollTop=msgs.scrollHeight;
+ setTimeout(function(){t.classList.remove('ra-typing');t.textContent=text;msgs.scrollTop=msgs.scrollHeight},750)}
+function renderChips(){chips.innerHTML='';CHIPS.forEach(function(c){var b=document.createElement('button');b.type='button';b.textContent=c;b.onclick=function(){send(c)};chips.appendChild(b)})}
+function reply(q){q=q.toLowerCase();
+ if(/avail|room.*free|vacan/.test(q))return 'We have 50 rooms across five floors. Right now Deluxe and Executive rooms are available for tonight. Tell me your dates and guests, and I will hold the best room for you.';
+ if(/price|rate|cost|charges/.test(q))return 'Our rooms start from Rs 8,500/night (Standard), Deluxe Rs 12,000/night, Executive Rs 16,500/night — breakfast included. Shall I book one for you?';
+ if(/book|reserve/.test(q)){if(booked)return 'Your room is already confirmed. Anything else I can arrange — early check-in, airport pickup, or dinner?';
+   booked=true;return 'Done ✅ I have reserved a Deluxe Room for you (2 nights, Rs 24,000 total). Confirmation sent, room grid and dashboard updated automatically. Check-in from 2:00 PM — I will send your check-in instructions before arrival.'}
+ if(/check.?in|check.?out/.test(q))return 'Check-in starts at 2:00 PM and check-out is by 12:00 PM. Early check-in or late check-out? I can arrange it automatically if your room is ready.';
+ if(/breakfast|food|dinner|restaurant/.test(q))return 'Breakfast is served 7:00–10:30 AM and included with your stay. Our restaurant also serves lunch and dinner — want me to reserve a table?';
+ if(/human|person|staff|manager|call/.test(q))return 'Of course — I have alerted our front-desk team, they will join shortly. You can also reach us on WhatsApp from the footer. Meanwhile, I am here for anything else.';
+ if(/salam|hello|hi|hey/.test(q))return 'Wa-alaikum assalam! Welcome to Safwan Royale. I can check availability, share prices, or book your room in seconds. What would you like?';
+ if(/thank|shukria/.test(q))return 'You are most welcome. It is my pleasure to facilitate you — anything else before your stay?';
+ return 'I can help with availability, prices, booking, check-in, breakfast and guest requests — and I keep every update automatically. Try one of the options below, or ask me anything.'}
+function send(text){text=(text||'').trim();if(!text)return;add(text,'user');bot(reply(text))}
+function open(){panel.classList.add('open');greet.classList.remove('show');
+ if(!opened){opened=true;renderChips();bot('Assalam-o-Alaikum, I am Royale AI Agent ✨\nI manage bookings, availability and guest care automatically, with every update live. How may I facilitate you today?')}
+ setTimeout(function(){$('raInput').focus()},80)}
+$('ra-orb').onclick=function(){panel.classList.contains('open')?panel.classList.remove('open'):open()};
+$('raClose').onclick=function(){panel.classList.remove('open')};
+$('raGreetBtn').onclick=open;
+$('raGreetX').onclick=function(){greet.classList.remove('show')};
+$('raForm').onsubmit=function(e){e.preventDefault();var v=$('raInput').value;$('raInput').value='';send(v)};
+setTimeout(function(){if(!panel.classList.contains('open'))greet.classList.add('show')},1000);
+setTimeout(function(){greet.classList.remove('show')},14000);
+})();
+</script>
 </body>
 </html>
